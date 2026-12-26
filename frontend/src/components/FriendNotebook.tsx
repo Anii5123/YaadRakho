@@ -2,6 +2,7 @@ import { FormEvent, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiJson, apiVoid } from '../api';
 import type { FriendDetail, ImportantDate, Memory, MoneyEntry, Note, NoteType } from '../types';
+import InsightsAndImportSection from './InsightsAndImportSection';
 import VaultSection from './VaultSection';
 
 interface Props {
@@ -22,7 +23,7 @@ const NOTE_LABELS: { type: NoteType; label: string }[] = [
   { type: 'gift', label: 'Gift ideas' },
 ];
 
-type Tab = 'notes' | 'dates' | 'money' | 'memories' | 'vault' | 'profile';
+type Tab = 'notes' | 'dates' | 'money' | 'memories' | 'vault' | 'insights' | 'profile';
 
 export default function FriendNotebook({
   friendId,
@@ -249,6 +250,7 @@ export default function FriendNotebook({
             ['money', `Money (${moneyEntries.length})`],
             ['memories', `Memories (${memories.length})`],
             ['vault', 'Secrets Vault'],
+            ['insights', 'Brief & Import'],
             ['profile', 'Profile'],
           ] as [Tab, string][]
         ).map(([key, label]) => (
@@ -590,6 +592,11 @@ export default function FriendNotebook({
           onUnlock={onUnlockVault}
           onLock={onLockVault}
         />
+      )}
+
+      {/* Brief, Wish Drafts & Chat Import Tab */}
+      {tab === 'insights' && (
+        <InsightsAndImportSection friendId={friendId} friendName={friend.name} />
       )}
 
       {/* Profile Tab */}

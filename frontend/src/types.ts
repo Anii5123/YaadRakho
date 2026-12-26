@@ -117,3 +117,24 @@ export interface CaptureConfirmResult {
   dateId: string | null;
   reminderId: string | null;
 }
+
+export interface ImportJob {
+  id: string;
+  friendId: string;
+  source: string;
+  status: 'PENDING' | 'READY' | 'FAILED';
+  errorMessage: string | null;
+}
+
+export interface Suggestion {
+  id: string;
+  importId: string;
+  type: 'NOTE' | 'DATE';
+  payload: Record<string, string>;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+}
+
+export interface ImportSuggestionsResponse {
+  importJob: ImportJob;
+  suggestions: Suggestion[];
+}
