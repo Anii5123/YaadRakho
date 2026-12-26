@@ -42,6 +42,7 @@ spring:
 
 app:
   base-url: ${APP_BASE_URL:http://localhost:5173}
+  reminder-job-secret: ${REMINDER_JOB_SECRET:}
   email:
     from: ${EMAIL_FROM:onboarding@resend.dev}
     resend-api-key: ${RESEND_API_KEY:}

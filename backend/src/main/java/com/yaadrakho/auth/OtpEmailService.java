@@ -39,9 +39,12 @@ public class OtpEmailService {
         String subject = "Your YaadRakho login code: " + code;
         String body = "Your YaadRakho verification code is: " + code
                 + "\n\nThis code expires in 10 minutes. If you didn't request it, you can ignore this email.";
+        sendEmail(toEmail, subject, body, null);
+    }
 
+    public void sendEmail(String toEmail, String subject, String body, String idempotencyKey) {
         if (isValidResendKey(resendApiKey)) {
-            sendViaResend(toEmail, subject, body);
+            sendViaResend(toEmail, subject, body, idempotencyKey);
             return;
         }
 
@@ -56,16 +59,21 @@ public class OtpEmailService {
             return;
         }
 
-        log.warn("No email provider configured (RESEND_API_KEY or SMTP_HOST). OTP for {} was not emailed.", toEmail);
+        log.warn("No email provider configured (RESEND_API_KEY or SMTP_HOST). Email to {} was not sent.", toEmail);
         throw new IllegalStateException("Email service is not configured on the server");
     }
 
-    private void sendViaResend(String toEmail, String subject, String text) {
-        restClient.post()
+    private void sendViaResend(String toEmail, String subject, String text, String idempotencyKey) {
+        var req = restClient.post()
                 .uri("https://api.resend.com/emails")
                 .header("Authorization", "Bearer " + resendApiKey)
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of(
+                .contentType(MediaType.APPLICATION_JSON);
+
+        if (idempotencyKey != null && !idempotencyKey.isBlank()) {
+            req = req.header("Idempotency-Key", idempotencyKey);
+        }
+
+        req.body(Map.of(
                         "from", fromEmail,
                         "to", List.of(toEmail),
                         "subject", subject,

@@ -1,0 +1,16 @@
+name: Dispatch Reminders
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.RENDER_API_URL != '' && secrets.REMINDER_JOB_SECRET != '' }}
+    steps:
+      - name: Trigger reminder dispatch
+        run: |
+          curl -sf -X POST "${{ secrets.RENDER_API_URL }}/api/jobs/reminders" \
+            -H "X-Job-Secret: ${{ secrets.REMINDER_JOB_SECRET }}"

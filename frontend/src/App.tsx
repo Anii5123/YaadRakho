@@ -2,6 +2,7 @@ import { FormEvent, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiJson } from './api';
 import FriendNotebook from './components/FriendNotebook';
+import RemindersPanel from './components/RemindersPanel';
 import type { Friend, SearchResponse, UserProfile } from './types';
 
 async function fetchMe(): Promise<UserProfile | null> {
@@ -26,6 +27,7 @@ export default function App() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Notebook state
+  const [view, setView] = useState<'notebook' | 'reminders'>('notebook');
   const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddFriend, setShowAddFriend] = useState(false);
@@ -278,6 +280,17 @@ export default function App() {
         <div className="flex items-center gap-3">
           <button
             type="button"
+            onClick={() => setView(view === 'reminders' ? 'notebook' : 'reminders')}
+            className={`rounded-xl px-3.5 py-1.5 text-sm font-medium border transition ${
+              view === 'reminders'
+                ? 'bg-stone-900 text-white border-stone-900'
+                : 'border-stone-300 text-stone-700 hover:bg-stone-100'
+            }`}
+          >
+            Reminders
+          </button>
+          <button
+            type="button"
             onClick={() => setShowAddFriend(true)}
             className="rounded-xl bg-stone-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-stone-800"
           >
@@ -313,6 +326,7 @@ export default function App() {
                     type="button"
                     onClick={() => {
                       setSearchQuery('');
+                      setView('notebook');
                       setSelectedFriendId(f.id);
                     }}
                     className={`w-full text-left rounded-xl px-3 py-2 text-sm transition ${
@@ -340,9 +354,11 @@ export default function App() {
           )}
         </aside>
 
-        {/* Notebook / Search Panel */}
+        {/* Notebook / Reminders / Search Panel */}
         <main className="md:col-span-3 rounded-2xl bg-white p-6 shadow-sm border border-stone-200">
-          {searchQuery.trim() && searchResults ? (
+          {view === 'reminders' && !searchQuery.trim() ? (
+            <RemindersPanel friends={friends} />
+          ) : searchQuery.trim() && searchResults ? (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold text-stone-900">

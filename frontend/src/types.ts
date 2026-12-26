@@ -82,3 +82,18 @@ export interface SearchResponse {
   dates: ImportantDate[];
   memories: Memory[];
 }
+
+export type RepeatRule = 'NONE' | 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+export type ReminderStatus = 'ACTIVE' | 'PAUSED' | 'DONE';
+
+export interface Reminder {
+  id: string;
+  ownerId: string;
+  friendId: string | null;
+  noteId: string | null;
+  message: string;
+  dueAt: string;
+  repeatRule: RepeatRule;
+  status: ReminderStatus;
+  createdAt: string;
+}
