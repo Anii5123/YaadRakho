@@ -10,6 +10,8 @@ server:
         same-site: lax
 
 spring:
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
   application:
     name: yaadrakho-backend
   datasource:
