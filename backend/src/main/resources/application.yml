@@ -1,0 +1,42 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: ${SERVER_FORWARD_HEADERS_STRATEGY:framework}
+  servlet:
+    session:
+      cookie:
+        name: YAADRAKHO_SESSION
+        http-only: true
+        secure: ${SESSION_COOKIE_SECURE:false}
+        same-site: lax
+
+spring:
+  application:
+    name: yaadrakho-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/yaadrakho}
+    username: ${SPRING_DATASOURCE_USERNAME:yaadrakho}
+    password: ${SPRING_DATASOURCE_PASSWORD:yaadrakho}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  session:
+    store-type: jdbc
+    jdbc:
+      initialize-schema: never
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:placeholder-client-id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:placeholder-client-secret}
+            scope:
+              - openid
+              - profile
+              - email
+
+app:
+  base-url: ${APP_BASE_URL:http://localhost:5173}

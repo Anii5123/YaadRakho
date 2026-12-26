@@ -1,0 +1,28 @@
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+# Replace https://yaadrakho-api.onrender.com with your actual Render service URL
+[[redirects]]
+  from = "/api/*"
+  to = "https://yaadrakho-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/oauth2/*"
+  to = "https://yaadrakho-api.onrender.com/oauth2/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/login/oauth2/*"
+  to = "https://yaadrakho-api.onrender.com/login/oauth2/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
