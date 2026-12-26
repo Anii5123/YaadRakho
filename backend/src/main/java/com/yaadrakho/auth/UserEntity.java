@@ -14,7 +14,7 @@ public class UserEntity {
     @Id
     private UUID id;
 
-    @Column(name = "google_sub", nullable = false, unique = true)
+    @Column(name = "google_sub", unique = true)
     private String googleSub;
 
     @Column(nullable = false)
@@ -34,9 +34,8 @@ public class UserEntity {
 
     protected UserEntity() {}
 
-    public UserEntity(UUID id, String googleSub, String email, String name) {
+    public UserEntity(UUID id, String email, String name) {
         this.id = id;
-        this.googleSub = googleSub;
         this.email = email;
         this.name = name;
     }
@@ -47,9 +46,10 @@ public class UserEntity {
     public String getName() { return name; }
     public String getTimezone() { return timezone; }
 
-    public void updateProfile(String email, String name) {
-        this.email = email;
-        this.name = name;
-        this.updatedAt = Instant.now();
+    public void updateNameIfProvided(String newName) {
+        if (newName != null && !newName.isBlank()) {
+            this.name = newName.trim();
+            this.updatedAt = Instant.now();
+        }
     }
 }

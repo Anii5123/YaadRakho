@@ -1,3 +1,4 @@
+import { FormEvent, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 interface UserProfile {
@@ -18,11 +19,69 @@ async function fetchMe(): Promise<UserProfile | null> {
   return res.json();
 }
 
+async function readErrorMessage(res: Response, fallback: string): Promise<string> {
+  try {
+    const data = await res.json();
+    return data.message || data.error || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export default function App() {
   const queryClient = useQueryClient();
+  const [step, setStep] = useState<'email' | 'otp'>('email');
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [name, setName] = useState('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
   const { data: user, isLoading, isError } = useQuery({
     queryKey: ['me'],
     queryFn: fetchMe,
+  });
+
+  const requestOtpMutation = useMutation({
+    mutationFn: async (targetEmail: string) => {
+      const res = await fetch('/api/auth/otp/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: targetEmail }),
+      });
+      if (!res.ok) {
+        throw new Error(await readErrorMessage(res, 'Could not send OTP'));
+      }
+    },
+    onSuccess: () => {
+      setErrorMsg(null);
+      setStep('otp');
+    },
+    onError: (err: Error) => {
+      setErrorMsg(err.message);
+    },
+  });
+
+  const verifyOtpMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch('/api/auth/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, code, name }),
+      });
+      if (!res.ok) {
+        throw new Error(await readErrorMessage(res, 'Invalid OTP code'));
+      }
+      return res.json() as Promise<UserProfile>;
+    },
+    onSuccess: (profile) => {
+      setErrorMsg(null);
+      setCode('');
+      queryClient.setQueryData(['me'], profile);
+    },
+    onError: (err: Error) => {
+      setErrorMsg(err.message);
+    },
   });
 
   const logoutMutation = useMutation({
@@ -31,8 +90,22 @@ export default function App() {
     },
     onSuccess: () => {
       queryClient.setQueryData(['me'], null);
+      setStep('email');
+      setCode('');
     },
   });
+
+  const handleRequestOtp = (e: FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    requestOtpMutation.mutate(email);
+  };
+
+  const handleVerifyOtp = (e: FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    verifyOtpMutation.mutate();
+  };
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6">
@@ -44,28 +117,114 @@ export default function App() {
           </p>
         </div>
 
-        {isLoading && (
-          <p className="text-sm text-stone-500">Checking session...</p>
-        )}
+        {isLoading && <p className="text-sm text-stone-500">Checking session...</p>}
 
         {isError && (
           <p className="text-sm text-red-600">
-            Could not reach backend. Make sure Spring Boot is running on port 8080.
+            Could not reach backend. Please try again in a moment.
           </p>
         )}
 
-        {!isLoading && !isError && !user && (
-          <div className="space-y-4">
-            <a
-              href="/oauth2/authorization/google"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-3 text-sm font-medium text-white hover:bg-stone-800 transition"
+        {!isLoading && !isError && !user && step === 'email' && (
+          <form onSubmit={handleRequestOtp} className="space-y-4">
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-stone-700 mb-1">
+                Gmail / Email address
+              </label>
+              <input
+                id="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@gmail.com"
+                className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900"
+              />
+            </div>
+
+            {errorMsg && <p className="text-sm text-red-600">{errorMsg}</p>}
+
+            <button
+              type="submit"
+              disabled={requestOtpMutation.isPending}
+              className="w-full rounded-xl bg-stone-900 px-4 py-3 text-sm font-medium text-white hover:bg-stone-800 disabled:opacity-60 transition"
             >
-              Sign in with Google
-            </a>
+              {requestOtpMutation.isPending ? 'Sending OTP...' : 'Send OTP'}
+            </button>
             <p className="text-xs text-stone-400 text-center">
               Adults (18+) only. Private by default.
             </p>
-          </div>
+          </form>
+        )}
+
+        {!isLoading && !isError && !user && step === 'otp' && (
+          <form onSubmit={handleVerifyOtp} className="space-y-4">
+            <p className="text-sm text-stone-600">
+              We sent a 6-digit code to <span className="font-medium text-stone-900">{email}</span>.
+            </p>
+
+            <div>
+              <label htmlFor="otp" className="block text-sm font-medium text-stone-700 mb-1">
+                6-digit OTP
+              </label>
+              <input
+                id="otp"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                required
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                placeholder="123456"
+                className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-stone-900"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="name" className="block text-sm font-medium text-stone-700 mb-1">
+                Your name <span className="text-stone-400 font-normal">(optional for new account)</span>
+              </label>
+              <input
+                id="name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Aniket"
+                className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900"
+              />
+            </div>
+
+            {errorMsg && <p className="text-sm text-red-600">{errorMsg}</p>}
+
+            <button
+              type="submit"
+              disabled={verifyOtpMutation.isPending}
+              className="w-full rounded-xl bg-stone-900 px-4 py-3 text-sm font-medium text-white hover:bg-stone-800 disabled:opacity-60 transition"
+            >
+              {verifyOtpMutation.isPending ? 'Verifying...' : 'Verify & Continue'}
+            </button>
+
+            <div className="flex items-center justify-between text-xs text-stone-500">
+              <button
+                type="button"
+                onClick={() => {
+                  setStep('email');
+                  setErrorMsg(null);
+                }}
+                className="hover:text-stone-900 underline"
+              >
+                Change email
+              </button>
+              <button
+                type="button"
+                onClick={() => requestOtpMutation.mutate(email)}
+                disabled={requestOtpMutation.isPending}
+                className="hover:text-stone-900 underline"
+              >
+                Resend OTP
+              </button>
+            </div>
+          </form>
         )}
 
         {!isLoading && user && (

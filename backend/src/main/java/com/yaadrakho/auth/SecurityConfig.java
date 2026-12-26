@@ -1,7 +1,6 @@
 package com.yaadrakho.auth;
 
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -12,25 +11,17 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 @Configuration
 public class SecurityConfig {
 
-    @Value("${app.base-url}")
-    private String appBaseUrl;
-
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, CustomOAuth2UserService oAuth2UserService)
-            throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/health", "/oauth2/**", "/login/oauth2/**").permitAll()
+                        .requestMatchers("/api/health", "/api/auth/otp/**").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll()
                 )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
-                )
-                .oauth2Login(oauth -> oauth
-                        .userInfoEndpoint(info -> info.userService(oAuth2UserService))
-                        .defaultSuccessUrl(appBaseUrl, true)
                 )
                 .logout(logout -> logout
                         .logoutUrl("/api/logout")
