@@ -26,6 +26,12 @@ public class UserEntity {
     @Column(nullable = false)
     private String timezone = "Asia/Kolkata";
 
+    @Column(name = "vault_salt")
+    private String vaultSalt;
+
+    @Column(name = "vault_verifier")
+    private String vaultVerifier;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -45,6 +51,14 @@ public class UserEntity {
     public String getEmail() { return email; }
     public String getName() { return name; }
     public String getTimezone() { return timezone; }
+    public String getVaultSalt() { return vaultSalt; }
+    public String getVaultVerifier() { return vaultVerifier; }
+
+    public void setVaultMeta(String vaultSalt, String vaultVerifier) {
+        this.vaultSalt = vaultSalt;
+        this.vaultVerifier = vaultVerifier;
+        this.updatedAt = Instant.now();
+    }
 
     public void updateNameIfProvided(String newName) {
         if (newName != null && !newName.isBlank()) {

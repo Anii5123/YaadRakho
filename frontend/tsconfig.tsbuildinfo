@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/components/friendnotebook.tsx","./src/components/vaultsection.tsx","./src/crypto/vault.ts"],"version":"5.9.3"}

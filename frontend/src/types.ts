@@ -1,0 +1,84 @@
+export interface UserProfile {
+  id: string;
+  email: string;
+  name: string;
+  timezone: string;
+}
+
+export interface Friend {
+  id: string;
+  ownerId: string;
+  name: string;
+  nickname: string | null;
+  phone: string | null;
+  city: string | null;
+  howMet: string | null;
+  customFields: Record<string, string>;
+}
+
+export interface ImportantDate {
+  id: string;
+  friendId: string;
+  label: string;
+  date: string;
+  repeatsYearly: boolean;
+}
+
+export type NoteType = 'ask' | 'remember' | 'promise' | 'avoid' | 'like' | 'dislike' | 'gift';
+
+export interface Note {
+  id: string;
+  friendId: string;
+  type: NoteType;
+  text: string;
+  done: boolean;
+  createdAt: string;
+}
+
+export interface MoneyEntry {
+  id: string;
+  friendId: string;
+  direction: 'LENT' | 'BORROWED';
+  amount: number;
+  note: string | null;
+  settled: boolean;
+  createdAt: string;
+}
+
+export interface Memory {
+  id: string;
+  friendId: string;
+  title: string;
+  story: string | null;
+  happenedOn: string | null;
+  createdAt: string;
+}
+
+export interface FriendDetail {
+  friend: Friend;
+  dates: ImportantDate[];
+  notes: Note[];
+  moneyEntries: MoneyEntry[];
+  memories: Memory[];
+}
+
+export interface VaultMeta {
+  initialized: boolean;
+  vaultSalt: string | null;
+  vaultVerifier: string | null;
+}
+
+export interface VaultItem {
+  id: string;
+  friendId: string;
+  ciphertext: string;
+  iv: string;
+  createdAt: string;
+}
+
+export interface SearchResponse {
+  friends: Friend[];
+  notes: Note[];
+  dates: ImportantDate[];
+  memories: Memory[];
+}
