@@ -43,6 +43,9 @@ spring:
 app:
   base-url: ${APP_BASE_URL:http://localhost:5173}
   reminder-job-secret: ${REMINDER_JOB_SECRET:}
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-2.5-flash}
   email:
     from: ${EMAIL_FROM:onboarding@resend.dev}
     resend-api-key: ${RESEND_API_KEY:}

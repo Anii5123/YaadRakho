@@ -2,6 +2,7 @@ import { FormEvent, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiJson } from './api';
 import FriendNotebook from './components/FriendNotebook';
+import QuickCaptureBar from './components/QuickCaptureBar';
 import RemindersPanel from './components/RemindersPanel';
 import type { Friend, SearchResponse, UserProfile } from './types';
 
@@ -306,6 +307,15 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      <QuickCaptureBar
+        friends={friends}
+        onSavedFriend={(friendId) => {
+          setSearchQuery('');
+          setView('notebook');
+          setSelectedFriendId(friendId);
+        }}
+      />
 
       {/* Main Content */}
       <div className="flex-1 max-w-6xl w-full mx-auto p-6 grid grid-cols-1 md:grid-cols-4 gap-6">

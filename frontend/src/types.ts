@@ -97,3 +97,23 @@ export interface Reminder {
   status: ReminderStatus;
   createdAt: string;
 }
+
+export interface CaptureProposal {
+  matchedFriendId: string | null;
+  proposedFriendName: string | null;
+  noteType: NoteType;
+  cleanedText: string;
+  createReminder: boolean;
+  reminderMessage: string | null;
+  reminderDueAt: string | null;
+  saveImportantDate: boolean;
+  dateLabel: string | null;
+  dateValue: string | null;
+}
+
+export interface CaptureConfirmResult {
+  friendId: string | null;
+  noteId: string | null;
+  dateId: string | null;
+  reminderId: string | null;
+}
